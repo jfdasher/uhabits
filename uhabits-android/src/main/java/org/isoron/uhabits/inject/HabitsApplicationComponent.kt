@@ -42,6 +42,8 @@ import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.core.utils.MidnightTimer
 import org.isoron.uhabits.database.AndroidDatabase
 import org.isoron.uhabits.database.AndroidDatabaseOpener
+import org.isoron.uhabits.export.ExportScheduler
+import org.isoron.uhabits.export.WorkManagerExportScheduler
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.IntentParser
 import org.isoron.uhabits.intents.IntentScheduler
@@ -66,6 +68,7 @@ abstract class HabitsApplicationComponent(
     @get:AppContext
     abstract val context: Context
     abstract val genericImporter: GenericImporter
+    abstract val exportScheduler: ExportScheduler
     abstract val habitList: HabitList
     abstract val intentFactory: IntentFactory
     abstract val intentParser: IntentParser
@@ -145,4 +148,8 @@ abstract class HabitsApplicationComponent(
     @Provides
     open fun fileOpener(): FileOpener =
         AndroidFileOpener(appContext.assets, appContext.filesDir)
+
+    @AppScope
+    @Provides
+    open fun exportScheduler(scheduler: WorkManagerExportScheduler): ExportScheduler = scheduler
 }
