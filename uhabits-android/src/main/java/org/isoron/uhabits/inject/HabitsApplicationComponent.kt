@@ -42,6 +42,7 @@ import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.core.utils.MidnightTimer
 import org.isoron.uhabits.database.AndroidDatabase
 import org.isoron.uhabits.database.AndroidDatabaseOpener
+import org.isoron.uhabits.export.AutoExportListener
 import org.isoron.uhabits.export.ExportScheduler
 import org.isoron.uhabits.export.WorkManagerExportScheduler
 import org.isoron.uhabits.intents.IntentFactory
@@ -63,6 +64,7 @@ abstract class HabitsApplicationComponent(
     val appContext: Context,
     @get:Provides val dbFile: File
 ) {
+    abstract val autoExportListener: AutoExportListener
     abstract val commandRunner: CommandRunner
 
     @get:AppContext

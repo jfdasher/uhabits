@@ -27,6 +27,7 @@ import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
 import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
+import org.isoron.uhabits.export.AutoExportListener
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.DatabaseUtils
@@ -42,6 +43,7 @@ class HabitsApplication : Application() {
     private lateinit var widgetUpdater: WidgetUpdater
     private lateinit var reminderScheduler: ReminderScheduler
     private lateinit var notificationTray: NotificationTray
+    private lateinit var autoExportListener: AutoExportListener
 
     override fun onCreate() {
         super.onCreate()
@@ -80,6 +82,10 @@ class HabitsApplication : Application() {
             scheduleStartDayWidgetUpdate()
         }
 
+        autoExportListener = component.autoExportListener
+        autoExportListener.startListening()
+        component.exportScheduler.scheduleDaily()
+
         reminderScheduler = component.reminderScheduler
         reminderScheduler.startListening()
 
@@ -96,6 +102,7 @@ class HabitsApplication : Application() {
     override fun onTerminate() {
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
+        autoExportListener.stopListening()
         notificationTray.stopListening()
         super.onTerminate()
     }
