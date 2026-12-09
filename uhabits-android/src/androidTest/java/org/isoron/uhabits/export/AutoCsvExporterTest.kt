@@ -21,6 +21,9 @@ package org.isoron.uhabits.export
 import android.net.Uri
 import androidx.preference.PreferenceManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.isoron.uhabits.BaseAndroidTest
 import org.junit.After
@@ -77,6 +80,19 @@ class AutoCsvExporterTest : BaseAndroidTest() {
         File(dir, "Loop Habits CSV.zip").writeText("old")
         File(dir, "Loop Habits CSV.zip.tmp").writeText("junk")
         assertTrue(runBlocking { exporter.run() })
+        assertEquals(listOf("Loop Habits CSV.zip"), dir.list()!!.toList())
+        assertValidZip(File(dir, "Loop Habits CSV.zip"))
+    }
+
+    @Test
+    fun concurrentRunsLeaveSingleValidZip() {
+        val other = AutoCsvExporter(targetContext, habitList)
+        runBlocking(Dispatchers.IO) {
+            coroutineScope {
+                launch { exporter.run() }
+                launch { other.run() }
+            }
+        }
         assertEquals(listOf("Loop Habits CSV.zip"), dir.list()!!.toList())
         assertValidZip(File(dir, "Loop Habits CSV.zip"))
     }

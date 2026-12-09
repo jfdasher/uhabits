@@ -22,6 +22,8 @@ import android.content.Context
 import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.isoron.uhabits.core.io.HabitsCSVExporter
 import org.isoron.uhabits.core.models.HabitList
@@ -35,6 +37,10 @@ class AutoCsvExporter(
         const val FILENAME = "Loop Habits CSV.zip"
         const val TMP_PREFIX = "Loop Habits CSV.zip.tmp"
         private const val TAG = "AutoCsvExporter"
+        private val STRAY_COPY = Regex("""^Loop Habits CSV \(\d+\)\.zip$""")
+
+        // Debounced and daily jobs may run concurrently; serialize the swap.
+        private val lock = Mutex()
     }
 
     suspend fun run(): Boolean = withContext(Dispatchers.IO) {
@@ -45,7 +51,7 @@ class AutoCsvExporter(
                 return@withContext false
             }
             val bytes = HabitsCSVExporter(habitList, habitList.toList()).writeArchive()
-            write(dir, bytes)
+            lock.withLock { write(dir, bytes) }
             true
         } catch (e: Exception) {
             Log.e(TAG, "Automatic CSV export failed", e)
@@ -55,22 +61,39 @@ class AutoCsvExporter(
 
     private fun write(dir: DocumentFile, bytes: ByteArray) {
         dir.listFiles()
-            .filter { it.name?.startsWith(TMP_PREFIX) == true }
-            .forEach { it.delete() }
+            .filter {
+                val n = it.name ?: return@filter false
+                n.startsWith(TMP_PREFIX) || STRAY_COPY.matches(n)
+            }
+            .forEach { if (!it.delete()) Log.w(TAG, "Could not delete leftover ${it.name}") }
 
         val tmp = dir.createFile("application/octet-stream", TMP_PREFIX)
             ?: throw IllegalStateException("Could not create temporary file")
         writeBytes(tmp, bytes)
 
-        dir.findFile(FILENAME)?.delete()
-        if (tmp.renameTo(FILENAME)) return
+        val existing = dir.findFile(FILENAME)
+        if (existing != null && !existing.delete()) {
+            Log.w(TAG, "Could not delete existing $FILENAME before rename")
+        }
+        if (tmp.renameTo(FILENAME)) {
+            val renamed = dir.listFiles().filter { it.name == FILENAME }
+            if (renamed.size == 1 && tmp.name == FILENAME) return
+            // Provider silently picked another name (e.g. "Loop Habits CSV (1).zip").
+            Log.w(TAG, "Rename did not yield $FILENAME (got ${tmp.name}); falling back")
+            tmp.delete()
+        } else {
+            Log.w(TAG, "Rename failed; falling back")
+            tmp.delete()
+        }
 
-        Log.w(TAG, "Rename failed; writing $FILENAME directly")
+        Log.e(TAG, "Non-atomic fallback: writing $FILENAME directly")
         val target = dir.findFile(FILENAME)
             ?: dir.createFile("application/zip", FILENAME)
             ?: throw IllegalStateException("Could not create $FILENAME")
         writeBytes(target, bytes)
-        tmp.delete()
+        dir.listFiles()
+            .filter { val n = it.name; n != null && (n.startsWith(TMP_PREFIX) || STRAY_COPY.matches(n)) }
+            .forEach { it.delete() }
     }
 
     private fun writeBytes(file: DocumentFile, bytes: ByteArray) {
