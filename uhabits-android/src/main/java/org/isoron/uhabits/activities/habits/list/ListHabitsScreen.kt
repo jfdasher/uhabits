@@ -31,6 +31,7 @@ import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import org.isoron.platform.gui.toInt
 import org.isoron.platform.io.JavaUserFile
+import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.dialogs.CategoryDialog
 import org.isoron.uhabits.activities.common.dialogs.CheckmarkDialog
@@ -386,6 +387,7 @@ class ListHabitsScreen(
             importTaskFactory.create(file) { result ->
                 when (result) {
                     ImportDataTask.SUCCESS -> {
+                        HabitsApplication.component.exportScheduler.scheduleDebounced()
                         refresh()
                         activity.showMessage(activity.resources.getString(R.string.habits_imported))
                     }
