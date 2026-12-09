@@ -43,3 +43,11 @@ reads it. The app maintains it on its own, with no manual export and no Tasker.
 - Exact SAF replace sequence (createFile temp → delete old → renameDocument), with a
   fallback if the provider doesn't support rename.
 - Tests: a unit test for the scheduling call and for the export to a temp dir. Manual check on device.
+
+## Build and distribution (added 2026-12-09)
+- No local Android toolchain. GitHub Actions on the fork `jfdasher/uhabits` builds,
+  runs unit tests, runs targeted instrumented tests on an emulator, and publishes a
+  signed release APK as a run artifact.
+- Application ID `org.isoron.uhabits.jfd`, so the fork installs beside the store app.
+  Data moves over via the app's own DB backup/import.
+- Release signing key is generated once, kept outside the repo, and supplied to CI as secrets.
