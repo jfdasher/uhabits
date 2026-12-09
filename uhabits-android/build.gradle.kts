@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.documentfile)
     implementation(libs.opencsv)
     implementation(libs.konfetti.xml)
+    implementation(libs.work.runtime)
     implementation(project(":uhabits-core"))
     ksp(libs.kotlin.inject.compiler)
 
@@ -138,6 +139,7 @@ dependencies {
     androidTestImplementation(libs.ktor.jackson)
     androidTestImplementation(libs.rules)
     androidTestImplementation(libs.uiautomator)
+    androidTestImplementation(libs.work.testing)
 
     testImplementation(libs.kotlin.inject.runtime)
     testImplementation(libs.junit.junit)
