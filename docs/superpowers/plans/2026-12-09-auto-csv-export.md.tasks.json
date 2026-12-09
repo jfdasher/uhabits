@@ -37,7 +37,7 @@
     {
       "id": 4,
       "subject": "Task 4: Command listener and app wiring",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** Every finished command schedules the debounced export, and app start ensures the daily job exists.\n\n**Files:**\n- Create: `uhabits-android/src/main/java/org/isoron/uhabits/export/AutoExportListener.kt`\n- Modify: `uhabits-android/src/main/java/org/isoron/uhabits/inject/HabitsApplicationComponent.kt` (add `abstract val autoExportListener: AutoExportListener`)\n- Modify: `uhabits-android/src/main/java/org/isoron/uhabits/HabitsApplication.kt:78-95` (start listening and `scheduleDaily()` after `widgetUpdater`; stop in `onTerminate`)\n- Test: `uhabits-android/src/test/java/org/isoron/uhabits/export/AutoExportListenerTest.kt`\n\n**Interfaces:**\n- `@AppScope @Inject class AutoExportListener(private val commandRunner: CommandRunner, private val scheduler: ExportScheduler) : CommandRunner.Listener` with `startListening()`, `stopListening()`, and `onCommandFinished(command) = scheduler.scheduleDebounced()`.\n\n**Acceptance Criteria:**\n- [ ] After `startListening()`, each `commandRunner.notifyListeners(cmd)` calls `scheduleDebounced()` once.\n- [ ] After `stopListening()`, notifications don't call it.\n- [ ] `HabitsApplication.onCreate` calls `autoExportListener.startListening()` and `exportScheduler.scheduleDaily()`.\n\n**Verify:** CI verify \u2192 `build` job passes, with `AutoExportListenerTest` in its unit-test results\n\n```json:metadata\n{\"files\": [\"uhabits-android/src/main/java/org/isoron/uhabits/export/AutoExportListener.kt\", \"uhabits-android/src/main/java/org/isoron/uhabits/inject/HabitsApplicationComponent.kt\", \"uhabits-android/src/main/java/org/isoron/uhabits/HabitsApplication.kt\", \"uhabits-android/src/test/java/org/isoron/uhabits/export/AutoExportListenerTest.kt\"], \"verifyCommand\": \"CI verify (see Global Constraints)\", \"acceptanceCriteria\": [\"each notified command calls scheduleDebounced once\", \"no calls after stopListening\", \"HabitsApplication.onCreate starts listener and calls scheduleDaily\"], \"modelTier\": \"mechanical\"}\n```",
       "blockedBy": [
         3
@@ -53,5 +53,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-09T15:45:11.289647"
+  "lastUpdated": "2026-12-09T15:54:30.799006"
 }
