@@ -56,6 +56,7 @@ android {
         minSdk = 28
         targetSdk = 36
         applicationId = "org.isoron.uhabits"
+        applicationIdSuffix = ".jfd"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
