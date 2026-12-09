@@ -96,7 +96,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
         setResultOnPreferenceClick("repairDB", RESULT_REPAIR_DB)
         setResultOnPreferenceClick("bugReport", RESULT_BUG_REPORT)
-        findPreference<Preference>("about")?.intent =
+        findPreference("about")?.intent =
             Intent(requireContext(), AboutActivity::class.java).setAction(Intent.ACTION_VIEW)
     }
 
