@@ -10,7 +10,7 @@
     {
       "id": 1,
       "subject": "Task 1: Add WorkManager dependency",
-      "status": "pending",
+      "status": "completed",
       "description": "**Goal:** `androidx.work:work-runtime` available to `uhabits-android` (and `work-testing` for instrumented tests).\n\n**Files:**\n- Modify: `gradle/libs.versions.toml` (add `work = \"2.10.1\"`; libraries `work-runtime` = `androidx.work:work-runtime`, `work-testing` = `androidx.work:work-testing`)\n- Modify: `uhabits-android/build.gradle.kts:109-143` (`implementation(libs.work.runtime)`, `androidTestImplementation(libs.work.testing)`)\n\n**Acceptance Criteria:**\n- [ ] CI `build` job succeeds with work-runtime on the classpath.\n\n**Verify:** CI verify \u2192 run concludes `success`\n\n```json:metadata\n{\"files\": [\"gradle/libs.versions.toml\", \"uhabits-android/build.gradle.kts\"], \"verifyCommand\": \"CI verify (see Global Constraints)\", \"acceptanceCriteria\": [\"CI build job succeeds with work-runtime on the classpath\"], \"modelTier\": \"mechanical\"}\n```",
       "blockedBy": [
         0
@@ -53,5 +53,5 @@
       ]
     }
   ],
-  "lastUpdated": "2026-12-09T15:19:54.883315"
+  "lastUpdated": "2026-12-09T15:27:54.304148"
 }
