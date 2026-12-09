@@ -21,6 +21,7 @@ package org.isoron.uhabits
 
 import android.app.Application
 import android.content.Context
+import androidx.work.Configuration
 import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.setFirstWeekday
 import org.isoron.platform.time.setToday
@@ -37,7 +38,7 @@ import java.io.File
 /**
  * The Android application for Loop Habit Tracker.
  */
-class HabitsApplication : Application() {
+class HabitsApplication : Application(), Configuration.Provider {
 
     private lateinit var context: Context
     private lateinit var widgetUpdater: WidgetUpdater
@@ -99,6 +100,11 @@ class HabitsApplication : Application() {
         }
     }
 
+    // WorkManager is initialized on demand (see AndroidManifest.xml) so that
+    // workers can never start before onCreate() has built the component.
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().build()
+
     override fun onTerminate() {
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
@@ -112,6 +118,8 @@ class HabitsApplication : Application() {
 
     companion object {
         lateinit var component: HabitsApplicationComponent
+
+        fun isComponentInitialized(): Boolean = ::component.isInitialized
 
         fun isTestMode(): Boolean {
             return try {

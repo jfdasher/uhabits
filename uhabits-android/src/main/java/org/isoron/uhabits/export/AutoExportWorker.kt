@@ -30,6 +30,7 @@ class AutoExportWorker(
     params: WorkerParameters
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        if (!HabitsApplication.isComponentInitialized()) return Result.retry()
         val c = HabitsApplication.component
         setToday(computeToday(c.preferences.midnightDelayHours, 0))
         for (h in c.habitList) h.recompute()
