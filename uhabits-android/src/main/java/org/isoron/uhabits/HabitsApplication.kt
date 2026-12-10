@@ -21,12 +21,14 @@ package org.isoron.uhabits
 
 import android.app.Application
 import android.content.Context
+import androidx.work.Configuration
 import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.setFirstWeekday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
 import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
+import org.isoron.uhabits.export.AutoExportListener
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.DatabaseUtils
@@ -36,12 +38,13 @@ import java.io.File
 /**
  * The Android application for Loop Habit Tracker.
  */
-class HabitsApplication : Application() {
+class HabitsApplication : Application(), Configuration.Provider {
 
     private lateinit var context: Context
     private lateinit var widgetUpdater: WidgetUpdater
     private lateinit var reminderScheduler: ReminderScheduler
     private lateinit var notificationTray: NotificationTray
+    private lateinit var autoExportListener: AutoExportListener
 
     override fun onCreate() {
         super.onCreate()
@@ -80,6 +83,10 @@ class HabitsApplication : Application() {
             scheduleStartDayWidgetUpdate()
         }
 
+        autoExportListener = component.autoExportListener
+        autoExportListener.startListening()
+        component.exportScheduler.scheduleDaily()
+
         reminderScheduler = component.reminderScheduler
         reminderScheduler.startListening()
 
@@ -93,9 +100,15 @@ class HabitsApplication : Application() {
         }
     }
 
+    // WorkManager is initialized on demand (see AndroidManifest.xml) so that
+    // workers can never start before onCreate() has built the component.
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().build()
+
     override fun onTerminate() {
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
+        autoExportListener.stopListening()
         notificationTray.stopListening()
         super.onTerminate()
     }
@@ -105,6 +118,8 @@ class HabitsApplication : Application() {
 
     companion object {
         lateinit var component: HabitsApplicationComponent
+
+        fun isComponentInitialized(): Boolean = ::component.isInitialized
 
         fun isTestMode(): Boolean {
             return try {

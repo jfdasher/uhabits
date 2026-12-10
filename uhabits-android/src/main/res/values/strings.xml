@@ -22,6 +22,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingTranslation">
 
+    <string name="fork_app_label" translatable="false">Habits (jfd)</string>
     <string name="app_name" >Loop Habit Tracker</string>
     <string name="main_activity_title">Habits</string>
     <string name="action_settings">Settings</string>
